@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Panel IQ · Panel Engineering & Quote Intelligence</title>
+<meta name="viewport" content="width=1280, initial-scale=1">
+<style>
+  :root {
+    --coral: #D9574D;
+    --coral-d: #B23B33;
+    --coral-l: #FDF1EF;
+    --ink: #0F172A;
+    --body: #334155;
+    --muted: #64748B;
+    --line: #E2E8F0;
+    --line-d: #CBD5E1;
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --good: #047857;
+    --good-l: #ECFDF5;
+    --warn: #B45309;
+    --warn-l: #FEF3C7;
+    --info: #1D4ED8;
+    --info-l: #DBEAFE;
+    --siemens: #009999;
+    --siemens-l: #E0F5F5;
+    --lt: #0C2D83;
+    --lt-l: #E4E9F7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: var(--bg); color: var(--body);
+    font-size: 14px; line-height: 1.5;
+    height: 100vh; overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app { display: flex; flex-direction: column; height: 100vh; }
+
+  /* ===== Top bar ===== */
+  .topbar {
+    background: white; border-bottom: 1px solid var(--line);
+    padding: 0 24px; height: 56px; display: flex; align-items: center;
+    flex-shrink: 0;
+  }
+  .logo { font-size: 18px; font-weight: 700; color: var(--coral-d); }
+  .logo .mid { color: var(--coral); }
+  .topbar .sep { color: var(--line-d); margin: 0 16px; font-size: 18px; }
+  .topbar .product { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .topbar .ctx {
+    margin-left: auto; font-size: 12px; color: var(--muted);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .topbar .ctx .badge {
+    background: var(--coral-l); color: var(--coral-d);
+    padding: 4px 10px; border-radius: 12px; font-weight: 600; font-size: 11px;
+  }
+  .topbar .user {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--ink); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 12px;
+  }
+
+  /* ===== Layout ===== */
+  .main { display: flex; flex: 1; min-height: 0; }
+  .sidebar {
+    width: 220px; flex-shrink: 0;
+    background: white; border-right: 1px solid var(--line);
+    padding: 16px 8px; overflow-y: auto;
+  }
+  .nav-section { margin-bottom: 16px; }
+  .nav-label {
+    font-size: 10px; font-weight: 700; color: var(--muted);
+    letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 8px 12px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px; border-radius: 6px; cursor: pointer;
+    color: var(--body); font-size: 13px; font-weight: 500;
+    transition: background 0.12s;
+  }
+  .nav-item:hover { background: var(--bg); }
+  .nav-item.active {
+    background: var(--coral-l); color: var(--coral-d); font-weight: 600;
+  }
+  .nav-item .icon { width: 16px; text-align: center; font-size: 14px; }
+  .nav-item .count {
+    margin-left: auto; font-size: 11px;
+    background: var(--line); color: var(--muted);
+    padding: 1px 7px; border-radius: 10px; font-weight: 600;
+  }
+  .nav-item.active .count { background: var(--coral); color: white; }
+
+  .content { flex: 1; overflow-y: auto; padding: 24px 32px; }
+
+  /* ===== Common ===== */
+  .pageheader { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 24px; }
+  .page-title { font-size: 22px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+  .page-sub { font-size: 13px; color: var(--muted); }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line-d);
+    background: white; color: var(--body); font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.12s;
+  }
+  .btn:hover { background: var(--bg); border-color: var(--muted); }
+  .btn-primary {
+    background: var(--coral); color: white; border-color: var(--coral);
+  }
+  .btn-primary:hover { background: var(--coral-d); border-color: var(--coral-d); }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 8px; overflow: hidden;
+  }
+  .card-header {
+    padding: 14px 18px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .card-body { padding: 18px; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 10px;
+  }
+  .pill-good { background: var(--good-l); color: var(--good); }
+  .pill-warn { background: var(--warn-l); color: var(--warn); }
+  .pill-info { background: var(--info-l); color: var(--info); }
+  .pill-muted { background: var(--bg); color: var(--muted); }
+  .pill-siemens { background: var(--siemens-l); color: var(--siemens); }
+  .pill-lt { background: var(--lt-l); color: var(--lt); }
+
+  /* ===== INBOX SCREEN ===== */
+  .rfq-list { display: flex; flex-direction: column; gap: 0; }
+  .rfq-row {
+    padding: 16px 18px; border-bottom: 1px solid var(--line);
+    display: grid; grid-template-columns: 28px 1fr auto auto auto;
+    gap: 16px; align-items: center;
+    cursor: pointer; transition: background 0.12s;
+  }
+  .rfq-row:hover { background: var(--bg); }
+  .rfq-row:last-child { border-bottom: none; }
+  .rfq-row.selected { background: var(--coral-l); }
+  .rfq-icon {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: var(--info-l); color: var(--info);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+  }
+  .rfq-row.priority .rfq-icon { background: var(--warn-l); color: var(--warn); }
+  .rfq-meta { display: flex; flex-direction: column; gap: 2px; }
+  .rfq-customer { font-weight: 600; color: var(--ink); font-size: 14px; }
+  .rfq-subject { font-size: 12px; color: var(--muted); }
+  .rfq-format { font-size: 11px; color: var(--muted); font-weight: 500; }
+  .rfq-date { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+  /* ===== Spec extraction screen ===== */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .spec-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+  }
+  .spec-row {
+    padding: 10px 14px; border-bottom: 1px solid var(--line);
+    display: grid; grid-template-columns: 40% 1fr 20px;
+    gap: 12px; align-items: center; font-size: 13px;
+  }
+  .spec-row:nth-child(odd) { background: var(--bg); }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-label { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .spec-val { color: var(--ink); font-weight: 500; }
+  .spec-row .check { color: var(--good); font-size: 12px; }
+  .spec-row.missing .check { color: var(--warn); }
+  .spec-row.missing .spec-val { color: var(--warn); font-style: italic; }
+
+  .confidence-bar {
+    height: 6px; background: var(--line); border-radius: 3px; overflow: hidden;
+    margin-top: 6px;
+  }
+  .confidence-fill { height: 100%; background: var(--good); border-radius: 3px; }
+  .confidence-label {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: var(--muted);
+  }
+  .confidence-label .pct { font-weight: 700; color: var(--good); }
+
+  /* Clarification email box */
+  .email-box {
+    background: var(--bg); border: 1px solid var(--line);
+    border-radius: 6px; padding: 14px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 12px; line-height: 1.55; color: var(--body);
+    white-space: pre-wrap;
+  }
+  .email-box .hl { background: #FEF08A; padding: 1px 3px; border-radius: 2px; }
+
+  /* ===== Similar projects ===== */
+  .sim-card {
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 16px; background: white; margin-bottom: 12px;
+    display: grid; grid-template-columns: 1fr 100px; gap: 16px; align-items: start;
+  }
+  .sim-card .sim-id { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .sim-card .sim-title { font-size: 14px; font-weight: 600; color: var(--ink); margin: 4px 0; }
+  .sim-card .sim-meta {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    font-size: 12px; color: var(--muted); margin-top: 8px;
+  }
+  .sim-card .sim-meta span strong { color: var(--ink); font-weight: 600; }
+  .sim-score { text-align: center; padding: 10px 8px; background: var(--good-l); border-radius: 6px; }
+  .sim-score .num { font-size: 24px; font-weight: 700; color: var(--good); }
+  .sim-score .lbl { font-size: 10px; color: var(--good); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .sim-score.med { background: var(--warn-l); }
+  .sim-score.med .num, .sim-score.med .lbl { color: var(--warn); }
+
+  /* ===== BOQ table ===== */
+  table.boq { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.boq th {
+    background: var(--bg); padding: 10px 12px; text-align: left;
+    font-size: 11px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--line);
+  }
+  table.boq th.num, table.boq td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.boq td { padding: 9px 12px; border-bottom: 1px solid var(--line); color: var(--body); font-size: 12px; }
+  table.boq tr:hover td { background: #FAFBFC; }
+  table.boq .sec-row td {
+    background: var(--ink); color: white; font-weight: 600;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 8px 12px;
+  }
+  .moc { color: var(--muted); font-size: 11px; }
+
+  /* ===== Cost rollup ===== */
+  .cost-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .cost-table td { padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  .cost-table td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
+  .cost-table tr:nth-child(odd) td { background: var(--bg); }
+  .cost-table .subtotal td {
+    background: var(--coral-l) !important; font-weight: 700; color: var(--ink);
+    border-top: 2px solid var(--coral);
+  }
+  .cost-table .grand td { background: var(--ink) !important; color: white; font-weight: 700; font-size: 15px; }
+
+  .slider-card {
+    padding: 16px; background: var(--bg); border-radius: 8px;
+    border: 1px solid var(--line); margin-top: 16px;
+  }
+  .slider-card label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .slider-card .val { font-size: 24px; font-weight: 700; color: var(--coral-d); margin: 4px 0; font-variant-numeric: tabular-nums; }
+  input[type="range"] {
+    width: 100%; -webkit-appearance: none; height: 6px;
+    background: var(--line); border-radius: 3px; outline: none; margin: 8px 0;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px;
+    background: var(--coral); border-radius: 50%; cursor: pointer;
+    border: 2px solid white; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  select.cust-select {
+    font-size: 13px; font-weight: 600; color: var(--ink);
+    padding: 8px 12px; border: 1px solid var(--line-d); border-radius: 6px;
+    background: white; cursor: pointer; min-width: 240px;
+  }
+
+  /* ===== Proposal preview ===== */
+  .doc-paper {
+    background: white; padding: 40px; border-radius: 8px;
+    border: 1px solid var(--line); font-family: Calibri, sans-serif;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .doc-paper h1 { font-size: 22px; color: var(--ink); margin-bottom: 4px; }
+  .doc-paper h2 { font-size: 16px; color: var(--coral-d); margin: 16px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--coral); }
+  .doc-paper h3 { font-size: 14px; color: var(--ink); margin: 12px 0 6px; }
+  .doc-paper p, .doc-paper li { font-size: 12px; color: var(--body); }
+  .doc-paper table { width: 100%; border-collapse: collapse; font-size: 11px; margin: 8px 0; }
+  .doc-paper table td { padding: 5px 8px; border: 1px solid var(--line); }
+  .doc-paper table th { padding: 6px 8px; background: var(--bg); border: 1px solid var(--line); text-align: left; font-size: 11px; }
+  .doc-paper .doc-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--coral); padding-bottom: 8px; margin-bottom: 12px; }
+  .doc-paper .doc-meta { font-size: 10px; color: var(--muted); }
+
+  /* ===== Deviation list ===== */
+  .deviation {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px; background: var(--line); border: 1px solid var(--line);
+    border-radius: 6px; overflow: hidden; margin-bottom: 10px;
+  }
+  .dev-cell { padding: 12px 14px; background: white; font-size: 12px; }
+  .dev-cell.head { background: var(--bg); font-weight: 600; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .dev-cell.warn { background: #FEF3C7; }
+  .dev-tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; margin-top: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .dev-tag.major { background: #FECACA; color: #B91C1C; }
+  .dev-tag.minor { background: #FED7AA; color: #C2410C; }
+
+  /* ===== Progress steps ===== */
+  .stepper {
+    display: flex; align-items: center; gap: 0; margin-bottom: 24px;
+    padding: 12px 16px; background: white; border: 1px solid var(--line); border-radius: 8px;
+  }
+  .step { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+  .step .stepnum {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--line); color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+  }
+  .step.done .stepnum { background: var(--good); color: white; }
+  .step.active .stepnum { background: var(--coral); color: white; }
+  .step.active { color: var(--ink); font-weight: 600; }
+  .step.done { color: var(--good); font-weight: 500; }
+  .step span { font-size: 12px; }
+  .step-line { flex: 1; height: 2px; background: var(--line); margin: 0 8px; }
+  .step-line.done { background: var(--good); }
+
+  /* ===== Drawings screen ===== */
+  .draw-tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+  .draw-tab {
+    padding: 8px 16px; border-radius: 6px; border: 1px solid var(--line-d);
+    background: white; font-size: 13px; font-weight: 500; cursor: pointer; color: var(--body);
+  }
+  .draw-tab.active { background: var(--ink); color: white; border-color: var(--ink); }
+  .draw-pane { display: none; }
+  .draw-pane.active { display: block; }
+  .draw-canvas {
+    background: white; border: 1px solid var(--line); border-radius: 8px;
+    padding: 20px; overflow: auto;
+  }
+  .ga-panel {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+    border: 2px solid var(--ink); border-radius: 4px; padding: 8px; background: #FBFBFD;
+  }
+  .ga-comp {
+    border: 1px solid var(--line-d); border-radius: 3px; padding: 8px 6px;
+    font-size: 10px; text-align: center; background: white; min-height: 60px;
+    display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  }
+  .ga-comp .t { font-weight: 700; color: var(--ink); font-size: 11px; }
+  .ga-comp .s { color: var(--muted); font-size: 9px; }
+  .ga-comp.incomer { background: var(--coral-l); border-color: var(--coral); }
+  .ga-comp.bus { grid-column: 1 / -1; background: var(--ink); color: white; font-weight: 700; min-height: 0; padding: 4px; }
+  .term-table { width: 100%; border-collapse: collapse; font-size: 11px; font-family: ui-monospace, Menlo, monospace; }
+  .term-table th { background: var(--bg); padding: 7px 10px; text-align: left; font-size: 10px; color: var(--muted); border-bottom: 1px solid var(--line); text-transform: uppercase; }
+  .term-table td { padding: 6px 10px; border-bottom: 1px solid var(--line); color: var(--body); }
+
+  /* utility */
+  .row { display: flex; gap: 16px; }
+  .col { flex: 1; }
+  .mb16 { margin-bottom: 16px; }
+  .mb24 { margin-bottom: 24px; }
+  .gap16 { display: flex; gap: 16px; }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ TOP BAR ============ -->
+  <div class="topbar">
+    <div class="logo">High<span class="mid">On</span>Swift</div>
+    <div class="sep">/</div>
+    <div class="product">Panel IQ — Panel Engineering &amp; Quote Intelligence</div>
+    <div class="ctx">
+      <div class="badge">DEMO · for Hertz Enterprises Electricals</div>
+      <div>Design Engineer – Proposals</div>
+      <div class="user">HP</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- ============ SIDEBAR ============ -->
+    <div class="sidebar">
+      <div class="nav-section">
+        <div class="nav-label">Workflow</div>
+        <div class="nav-item active" data-screen="inbox"><span class="icon">📥</span> RFQ Inbox <span class="count">3</span></div>
+        <div class="nav-item" data-screen="spec"><span class="icon">📑</span> Spec Extraction</div>
+        <div class="nav-item" data-screen="similar"><span class="icon">🔍</span> Similar Panels</div>
+        <div class="nav-item" data-screen="drawings"><span class="icon">📐</span> Auto Drawings</div>
+        <div class="nav-item" data-screen="boq"><span class="icon">📋</span> Draft BOM</div>
+        <div class="nav-item" data-screen="cost"><span class="icon">💰</span> Customer Pricing</div>
+        <div class="nav-item" data-screen="proposal"><span class="icon">📄</span> Proposal Preview</div>
+        <div class="nav-item" data-screen="deviation"><span class="icon">⚠️</span> Deviation List</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Knowledge</div>
+        <div class="nav-item" data-screen="past"><span class="icon">📚</span> Past Panels <span class="count">312</span></div>
+        <div class="nav-item" data-screen="components"><span class="icon">🏷️</span> Component Master</div>
+        <div class="nav-item" data-screen="pricebooks"><span class="icon">🤝</span> Customer Price Books <span class="count">41</span></div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Partner Catalogs</div>
+        <div class="nav-item" data-screen="siemens"><span class="icon">🟦</span> Siemens Price List</div>
+        <div class="nav-item" data-screen="lt"><span class="icon">🟧</span> L&amp;T Price List</div>
+        <div class="nav-item" data-screen="rates"><span class="icon">⚙️</span> Unit Rates</div>
+      </div>
+    </div>
+
+    <!-- ============ CONTENT ============ -->
+    <div class="content" id="content">
+
+      <!-- ===== INBOX ===== -->
+      <div class="screen active" id="screen-inbox">
+        <div class="pageheader">
+          <div>
+            <div class="page-title">RFQ Inbox</div>
+            <div class="page-sub">Auto-monitored: info@hertzelectricals.in · 3 new enquiries · last sync 6 min ago</div>
+          </div>
+          <button class="btn">⟳ Refresh</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Incoming RFQs · this week</div>
+            <span class="pill pill-info">AI auto-classified</span>
+          </div>
+          <div class="rfq-list">
+            <div class="rfq-row priority" onclick="loadRFQ('ashok')">
+              <div class="rfq-icon">A</div>
+              <div class="rfq-meta">
+                <div class="rfq-customer">Ashok Leyland — Hosur Unit II</div>
+                <div class="rfq-subject">RFQ: Motor Control Center for paint shop · 630A incomer · 12 feeders · Siemens make</div>
+              </div>
+              <div class="rfq-format">PDF + XLSX</div>
+              <span class="pill pill-good">Spec complete</span>
+              <div class="rfq-date">09 Dec · 11:20</div>
+            </div>
+            <div class="rfq-row" onclick="loadRFQ('titan')">
+              <div class="rfq-icon">T</div>
+              <div class="rfq-meta">
+                <div class="rfq-customer">Titan Company Ltd — Watch Division</div>
+                <div class="rfq-subject">APFC panel 400 kVAR · L&amp;T components · retrofit to existing MCC room</div>
+              </div>
+              <div class="rfq-format">XLSX · 2 sheets</div>
+              <span class="pill pill-warn">Deviations detected</span>
+              <div class="rfq-date">07 Dec · 09:05</div>
+            </div>
+            <div class="rfq-row" onclick="loadRFQ('tvs')">
+              <div class="rfq-icon">T</div>
+              <div class="rfq-meta">
+                <div class="rfq-customer">TVS Motor Company — New Utility Block</div>
+                <div class="rfq-subject">PCC with AMF + DG synchronizing · 2500A · Siemens SIEPAN 8PU · multi-doc</div>
+              </div>
+              <div class="rfq-format">5 PDFs</div>
+              <span class="pill pill-info">Parsing…</span>
+              <div class="rfq-date">05 Dec · 16:42</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb24"></div>
+
+        <div class="row">
+          <div class="card col">
+            <div class="card-header"><div class="card-title">Cycle-time impact (last 30 days)</div></div>
+            <div class="card-body">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div>
+                  <div style="font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase;">Avg RFQ → Quote</div>
+                  <div style="font-size: 28px; font-weight: 700; color: var(--ink); margin-top: 4px;">1.8 <span style="font-size: 14px; color: var(--muted); font-weight: 500;">days</span></div>
+                  <div style="font-size: 12px; color: var(--good); margin-top: 2px;">↓ from 6.5 days · −72%</div>
+                </div>
+                <div>
+                  <div style="font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase;">Engineer hours / RFQ</div>
+                  <div style="font-size: 28px; font-weight: 700; color: var(--ink); margin-top: 4px;">3.1 <span style="font-size: 14px; color: var(--muted); font-weight: 500;">hrs</span></div>
+                  <div style="font-size: 12px; color: var(--good); margin-top: 2px;">↓ from 11 hrs · −72%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card col">
+            <div class="card-header"><div class="card-title">This quarter</div></div>
+            <div class="card-body">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div>
+                  <div style="font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase;">RFQs processed</div>
+                  <div style="font-size: 28px; font-weight: 700; color: var(--ink); margin-top: 4px;">64</div>
+                  <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">28 MCC · 14 APFC · 12 PLC/VFD · 10 PCC</div>
+                </div>
+                <div>
+                  <div style="font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase;">Win rate</div>
+                  <div style="font-size: 28px; font-weight: 700; color: var(--ink); margin-top: 4px;">48%</div>
+                  <div style="font-size: 12px; color: var(--good); margin-top: 2px;">↑ from 35% baseline</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb24"></div>
+        <div style="font-size: 11px; color: var(--muted); text-align: center; padding: 12px;">
+          Numbers shown are illustrative targets to be calibrated against Hertz Enterprises Electricals' actual baseline during Phase 0 Discovery.
+        </div>
+      </div>
+
+      <!-- ===== SPEC EXTRACTION ===== -->
+      <div class="screen" id="screen-spec">
+        <div class="pageheader">
+          <div>
+            <div class="page-title">Spec Extraction · <span id="spec-customer" style="color: var(--coral-d);">Ashok Leyland — Hosur Unit II</span></div>
+            <div class="page-sub">Enquiry classified as: <strong id="spec-class">Motor Control Center (MCC) · 630A · Form 4b · IEC 61439</strong></div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn">📨 Send clarification</button>
+            <button class="btn btn-primary" onclick="navTo('similar')">Find similar panels →</button>
+          </div>
+        </div>
+
+        <div class="stepper">
+          <div class="step done"><div class="stepnum">✓</div><span>RFQ Intake</span></div>
+          <div class="step-line done"></div>
+          <div class="step active"><div class="stepnum">2</div><span>Spec Extraction</span></div>
+          <div class="step-line"></div>
+          <div class="step"><div class="stepnum">3</div><span>Similar Panels</span></div>
+          <div class="step-line"></div>
+          <div class="step"><div class="stepnum">4</div><span>Auto Drawings</span></div>
+          <div class="step-line"></div>
+          <div class="step"><div class="stepnum">5</div><span>BOM</span></div>
+          <div class="step-line"></div>
+          <div class="step"><div class="stepnum">6</div><span>Pricing</span></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Extracted specification</div>
+              <span class="pill pill-good" id="spec-count">19 of 20 fields · 95% complete</span>
+            </div>
+            <div class="card-body" style="padding: 0;">
+              <div class="spec-grid" id="spec-fields"><!-- populated by JS --></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card mb16">
+              <div class="card-header"><div class="card-title">Extraction confidence</div></div>
+              <div class="card-body">
+                <div style="display: flex; flex-direction: column; gap: 14px;">
+                  <div>
+                    <div class="confidence-label"><span>Spec fields (NER)</span><span class="pct">95%</span></div>
+                    <div class="confidence-bar"><div class="confidence-fill" style="width: 95%"></div></div>
+                  </div>
+                  <div>
+                    <div class="confidence-label"><span>Panel-type classification</span><span class="pct">99%</span></div>
+                    <div class="confidence-bar"><div class="confidence-fill" style="width: 99%"></div></div>
+                  </div>
+                  <div>
+                    <div class="confidence-label"><span>Component make inference</span><span class="pct" style="color: var(--warn);">84%</span></div>
+                    <div class="confidence-bar"><div class="confidence-fill" style="width: 84%; background: var(--warn);"></div></div>
+                  </div>
+                  <div>
+                    <div class="confidence-label"><span>Customer price-book match</span><span class="pct">100%</span></div>
+                    <div class="confidence-bar"><div class="confidence-fill" style="width: 100%"></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">⚠ Clarification needed</div>
+                <span class="pill pill-warn">1 field</span>
+              </div>
+              <div class="card-body">
+                <p style="font-size: 12px; color: var(--muted); margin-bottom: 8px;">
+                  Auto-generated clarification email · ready to send from info@hertzelectricals.in
+                </p>
+                <div class="email-box">Dear Procurement Team,
+
+Thank you for your enquiry for the Motor Control Center
+for the Hosur Unit II paint shop. To finalise our
+techno-commercial offer we require one clarification:
+
+  · <span class="hl">Feeder schedule — individual motor ratings (kW)
+    for the 12 outgoing feeders. Spec lists total
+    connected load (185 kW) but not per-feeder breakup.</span>
+
+Based on a typical paint-shop load mix we have assumed
+8 × DOL (up to 15 kW) + 4 × Star-Delta (18.5–30 kW).
+Please confirm so we can freeze the feeder design.
+
+Best regards,
+Proposals Desk
+Hertz Enterprises Electricals · Hosur</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SIMILAR PANELS ===== -->
+      <div class="screen" id="screen-similar">
+        <div class="pageheader">
+          <div>
+            <div class="page-title">Similar Panel Discovery</div>
+            <div class="page-sub">3 close matches · 9 partial matches · ranked by panel type, rating, feeder count, make &amp; customer segment</div>
+          </div>
+          <button class="btn btn-primary" onclick="navTo('drawings')">Use top match → auto-draw</button>
+        </div>
+
+        <div class="card mb16">
+          <div class="card-body">
+            <div style="font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600;">Query summary</div>
+            <div style="font-size: 13px; color: var(--ink);">
+              MCC · 630A incomer · 800A bus · 50 kA · 12 feeders · Form 4b · IP54 · Siemens make · Hosur · auto sector
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-card">
+          <div>
+            <div class="sim-id">PANEL HP/2025/0412 · Delivered Sep 2025</div>
+            <div class="sim-title">630A MCC · 12 feeders · Form 4b · Siemens 3WL / 3VA</div>
+            <div style="font-size: 12px; color: var(--body); margin-top: 4px;">
+              Auto-sector customer, Hosur. 8 DOL + 4 star-delta, APFC bolt-on. Full Siemens switchgear, IP54 floor-mount.
+            </div>
+            <div class="sim-meta">
+              <span><strong>Incomer:</strong> 630A 4P (exact)</span>
+              <span><strong>Make:</strong> Siemens (match)</span>
+              <span><strong>Panel value:</strong> ₹11.8 L</span>
+              <span><strong>Delivery:</strong> 7 weeks</span>
+              <span><strong>Reusable:</strong> SLD + GA + 82% of BOM</span>
+            </div>
+          </div>
+          <div class="sim-score"><div class="num">96%</div><div class="lbl">match</div></div>
+        </div>
+
+        <div class="sim-card">
+          <div>
+            <div class="sim-id">PANEL HP/2025/0287 · Delivered May 2025</div>
+            <div class="sim-title">400A MCC · 10 feeders · Form 3b · Siemens</div>
+            <div style="font-size: 12px; color: var(--body); margin-top: 4px;">
+              Similar feeder mix, one rating band lower. Good reference for control schematic and wiring harness.
+            </div>
+            <div class="sim-meta">
+              <span><strong>Incomer:</strong> 400A 4P (−1 band)</span>
+              <span><strong>Make:</strong> Siemens (match)</span>
+              <span><strong>Panel value:</strong> ₹9.2 L</span>
+              <span><strong>Delivery:</strong> 6 weeks</span>
+              <span><strong>Reusable:</strong> control schematic</span>
+            </div>
+          </div>
+          <div class="sim-score"><div class="num">90%</div><div class="lbl">match</div></div>
+        </div>
+
+        <div class="sim-card">
+          <div>
+            <div class="sim-id">PANEL HP/2024/0931 · Delivered Dec 2024</div>
+            <div class="sim-title">800A MCC · 14 feeders · Form 4b · mixed Siemens / L&amp;T</div>
+            <div style="font-size: 12px; color: var(--body); margin-top: 4px;">
+              Larger bus, mixed make. Useful for busbar sizing and upper-bound costing references.
+            </div>
+            <div class="sim-meta">
+              <span><strong>Incomer:</strong> 800A 4P (+1 band)</span>
+              <span><strong>Make:</strong> Siemens + L&amp;T</span>
+              <span><strong>Panel value:</strong> ₹14.6 L</span>
+              <span><strong>Delivery:</strong> 8 weeks</span>
+              <span><strong>Reusable:</strong> busbar design</span>
+            </div>
+          </div>
+          <div class="sim-score med"><div class="num">85%</div><div class="lbl">match</div></div>
+        </div>
+
+        <div style="font-size: 11px; color: var(--muted); margin-top: 12px;">
+          Past panel IDs and numbers shown above are illustrative — to be replaced with Hertz Enterprises Electricals' actual job archive during Phase 0.
+        </div>
+      </div>
+
+      <!-- ===== AUTO DRAWINGS ===== -->
+      <div class="screen" id="screen-drawings">
+        <div class="pageheader">
+          <div>
+            <div class="page-title">Auto Drawings · 630A MCC</div>
+            <div class="page-sub">Generated from spec + top match HP/2025/0412 · DWG / PDF export ready · engineer markup pending</div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn">↓ Export DWG</button>
+            <button class="btn">↓ Export PDF set</button>
+            <button class="btn btn-primary" onclick="navTo('boq')">Approve drawings → BOM</button>
+          </div>
+        </div>
+
+        <div class="row mb16">
+          <div class="card" style="flex: 1;"><div class="card-body" style="padding: 14px 18px;"><div style="font-size: 11px; color: var(--muted); font-weight: 600;">SHEETS GENERATED</div><div style="font-size: 22px; font-weight: 700; color: var(--ink);">6</div></div></div>
+          <div class="card" style="flex: 1;"><div class="card-body" style="padding: 14px 18px;"><div style="font-size: 11px; color: var(--muted); font-weight: 600;">AUTO-ROUTED NETS</div><div style="font-size: 22px; font-weight: 700; color: var(--good);">214</div></div></div>
+          <div class="card" style="flex: 1;"><div class="card-body" style="padding: 14px 18px;"><div style="font-size: 11px; color: var(--muted); font-weight: 600;">NEEDS REVIEW</div><div style="font-size: 22px; font-weight: 700; color: var(--warn);">3</div></div></div>
+          <div class="card" style="flex: 1;"><div class="card-body" style="padding: 14px 18px;"><div style="font-size: 11px; color: var(--muted); font-weight: 600;">TIME TO DRAFT</div><div style="font-size: 22px; font-weight: 700; color: var(--ink);">90 s</div></div></div>
+        </div>
+
+        <div class="draw-tabs">
+          <div class="draw-tab active" onclick="drawTab('sld', this)">Single Line Diagram</div>
+          <div class="draw-tab" onclick="drawTab('ga', this)">GA / Front View</div>
+          <div class="draw-tab" onclick="drawTab('term', this)">Terminal Schedule</div>
+        </div>
+
+        <!-- SLD -->
+        <div class="draw-pane active" id="pane-sld">
+          <div class="draw-canvas">
+            <svg viewBox="0 0 960 440" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; font-family: ui-monospace, Menlo, monospace;">
+              <!-- title block -->
+              <rect x="1" y="1" width="958" height="438" fill="none" stroke="#CBD5E1"/>
+              <text x="12" y="22" font-size="13" font-weight="700" fill="#0F172A">SINGLE LINE DIAGRAM — 630A MOTOR CONTROL CENTER</text>
+              <text x="12" y="38" font-size="10" fill="#64748B">Hertz Enterprises Electricals · DWG HP/2025/0412-SLD · Auto-generated (CAD/SolidWorks export) · 415V 3Ph 4W · 50kA · IEC 61439</text>
+
+              <!-- incoming supply -->
+              <line x1="80" y1="60" x2="80" y2="95" stroke="#0F172A" stroke-width="2"/>
+              <text x="90" y="72" font-size="10" fill="#0F172A">415V, 3Ph, 50Hz from Transformer</text>
+              <!-- ACB incomer -->
+              <rect x="60" y="95" width="40" height="34" fill="#FDF1EF" stroke="#B23B33" stroke-width="1.5"/>
+              <text x="80" y="116" font-size="11" text-anchor="middle" fill="#B23B33" font-weight="700">ACB</text>
+              <text x="108" y="108" font-size="9" fill="#0F172A">630A 4P EDO</text>
+              <text x="108" y="120" font-size="9" fill="#64748B">Siemens 3WL · 50kA</text>
+              <line x1="80" y1="129" x2="80" y2="160" stroke="#0F172A" stroke-width="2"/>
+
+              <!-- busbar -->
+              <line x1="60" y1="160" x2="900" y2="160" stroke="#0F172A" stroke-width="4"/>
+              <text x="62" y="152" font-size="9" fill="#64748B">800A Aluminium busbar · Form 4b</text>
+
+              <!-- feeder generator -->
+              <g id="feeders"></g>
+            </svg>
+          </div>
+          <div style="font-size: 11px; color: var(--muted); margin-top: 8px;">
+            Feeders, ratings and device tags are placed automatically from the feeder schedule. Engineer edits sync back to BOM and terminal plan.
+          </div>
+        </div>
+
+        <!-- GA -->
+        <div class="draw-pane" id="pane-ga">
+          <div class="draw-canvas">
+            <div style="font-size: 11px; color: var(--muted); margin-bottom: 10px;">GA front elevation · 2 verticals × 2000H × 600W × 600D · IP54 · cable alley right</div>
+            <div class="ga-panel">
+              <div class="ga-comp bus">HORIZONTAL BUSBAR CHAMBER — 800A</div>
+              <div class="ga-comp incomer"><div class="t">INCOMER</div><div class="s">630A ACB + MFM</div></div>
+              <div class="ga-comp"><div class="t">F1</div><div class="s">DOL 7.5kW</div></div>
+              <div class="ga-comp"><div class="t">F2</div><div class="s">DOL 11kW</div></div>
+              <div class="ga-comp"><div class="t">F3</div><div class="s">DOL 15kW</div></div>
+              <div class="ga-comp"><div class="t">F4</div><div class="s">S-D 18.5kW</div></div>
+              <div class="ga-comp"><div class="t">F5</div><div class="s">S-D 22kW</div></div>
+              <div class="ga-comp"><div class="t">F6</div><div class="s">DOL 5.5kW</div></div>
+              <div class="ga-comp"><div class="t">F7</div><div class="s">DOL 7.5kW</div></div>
+              <div class="ga-comp"><div class="t">F8</div><div class="s">S-D 30kW</div></div>
+              <div class="ga-comp"><div class="t">F9</div><div class="s">DOL 11kW</div></div>
+              <div class="ga-comp"><div class="t">F10</div><div class="s">DOL 15kW</div></div>
+              <div class="ga-comp"><div class="t">F11</div><div class="s">S-D 18.5kW</div></div>
+              <div class="ga-comp"><div class="t">F12</div><div class="s">DOL 3.7kW</div></div>
+              <div class="ga-comp"><div class="t">APFC</div><div class="s">Bolt-on</div></div>
+              <div class="ga-comp"><div class="t">CONTROL</div><div class="s">CT + relays</div></div>
+              <div class="ga-comp"><div class="t">CABLE</div><div class="s">Alley</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TERM -->
+        <div class="draw-pane" id="pane-term">
+          <div class="draw-canvas" style="padding: 0;">
+            <table class="term-table">
+              <thead><tr><th>Terminal</th><th>From (device)</th><th>To (field)</th><th>Wire</th><th>Ferrule</th></tr></thead>
+              <tbody>
+                <tr><td>X1:1</td><td>ACB aux NO</td><td>PLC DI-0</td><td>1.5 mm² Y</td><td>101</td></tr>
+                <tr><td>X1:2</td><td>MFM pulse</td><td>Energy meter</td><td>1.5 mm² Y</td><td>102</td></tr>
+                <tr><td>X2:1</td><td>F1 K1 coil</td><td>Start PB bay 1</td><td>1.5 mm² R</td><td>201</td></tr>
+                <tr><td>X2:2</td><td>F1 OLR 95-96</td><td>Trip lamp</td><td>1.5 mm² R</td><td>202</td></tr>
+                <tr><td>X2:3</td><td>F1 run fb</td><td>SCADA</td><td>0.5 mm² pr</td><td>203</td></tr>
+                <tr><td>X4:1</td><td>F4 star K2</td><td>S-D timer</td><td>1.5 mm² R</td><td>401</td></tr>
+                <tr><td>X4:2</td><td>F4 delta K3</td><td>S-D timer</td><td>1.5 mm² R</td><td>402</td></tr>
+                <tr><td>…</td><td colspan="4" style="color:var(--muted);">+ 207 auto-generated terminals · full schedule in DWG export</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== BOM ===== -->
+      <div class="screen" id="screen-boq">
+        <div class="pageheader">
+          <div>
+            <div class="page-title">Draft BOM · 630A MCC (12 feeders, Form 4b)</div>
+            <div class="page-sub">Pattern-matched from HP/2025/0412 (96% match) · Siemens/L&amp;T parts resolved from partner catalogs · awaiting engineer review</div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn">↓ Export to xlsx</button>
+            <button class="btn btn-primary" onclick="navTo('cost')">Approve &amp; price →</button>
+          </div>
+        </div>
+
+        <div class="row mb16">
+          <div class="card" style="flex: 1;"><div class="card-body" style="padding: 14px 18px;"><div style="font-size: 11px; color: var(--muted); font-weight: 600;">TOTAL LINE ITEMS</div><div style="font-size: 22px; font-weight: 700; color: var(--ink);">118</div></div></div>
+          <div class="card" style="flex: 1;"><div class="card-body" style="padding: 14px 18px;"><div style="font-size: 11px; color: var(--muted); font-weight: 600;">AI-SUGGESTED</div><div style="font-size: 22px; font-weight: 700; color: var(--good);">111</div></div></div>
+          <div class="card" style="flex: 1;"><div class="card-body" style="padding: 14px 18px;"><div style="font-size: 11px; color: var(--muted); font-weight: 600;">NEEDS REVIEW</div><div style="font-size: 22px; font-weight: 700; color: var(--warn);">7</div></div></div>
+          <div class="card" style="flex: 1;"><div class="card-body" style="padding: 14px 18px;"><div style="font-size: 11px; color: var(--muted); font-weight: 600;">PANEL WEIGHT (est)</div><div style="font-size: 22px; font-weight: 700; color: var(--ink);">640 kg</div></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Bill of Materials · MCC assembly</div>
+            <span class="pill pill-info">Showing 24 of 118 lines · click row to expand</span>
+          </div>
+          <table class="boq">
+            <thead>
+              <tr>
+                <th style="width: 32px;">#</th>
+                <th>Description</th>
+                <th>Rating / spec</th>
+                <th>Make</th>
+                <th class="num">Qty</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="sec-row"><td colspan="6">Incomer section</td></tr>
+              <tr><td>1</td><td>Air Circuit Breaker, 4P EDO</td><td><span class="moc">630A · 50kA · microprocessor release</span></td><td><span class="pill pill-siemens">Siemens 3WL</span></td><td class="num">1</td><td><span class="pill pill-good">AI</span></td></tr>
+              <tr><td>2</td><td>Current Transformer</td><td><span class="moc">630/5A · Cl 1 · 15VA</span></td><td><span class="pill pill-siemens">Siemens</span></td><td class="num">3</td><td><span class="pill pill-good">AI</span></td></tr>
+              <tr><td>3</td><td>Multifunction meter</td><td><span class="moc">RS485 Modbus</span></td><td><span class="pill pill-lt">L&amp;T WL4040</span></td><td class="num">1</td><td><span class="pill pill-good">AI</span></td></tr>
+              <tr><td>4</td><td>Surge protection device</td><td><span class="moc">Type 2 · 40kA</span></td><td><span class="pill pill-siemens">Siemens 5SD7</span></td><td class="num">1</td><td><span class="pill pill-warn">⚠ opt</span></td></tr>
+
+              <tr class="sec-row"><td colspan="6">Busbar &amp; enclosure</td></tr>
+              <tr><td>5</td><td>Horizontal busbar, Aluminium</td><td><span class="moc">800A · heat-shrink sleeved</span></td><td><span class="moc">In-house</span></td><td class="num">1 set</td><td><span class="pill pill-good">AI</span></td></tr>
+              <tr><td>6</td><td>Vertical busbar droppers</td><td><span class="moc">250A per vertical</span></td><td><span class="moc">In-house</span></td><td class="num">2</td><td><span class="pill pill-good">AI</span></td></tr>
+              <tr><td>7</td><td>CRCA enclosure, Form 4b</td><td><span class="moc">2000×1200×600 · IP54 · RAL7035</span></td><td><span class="moc">In-house</span></td><td class="num">1</td><td><span class="pill pill-good">AI</span></td></tr>
+
+              <tr class="sec-row"><td colspan="6">Outgoing feeders · DOL</td></tr>
+              <tr><td>8</td><td>MCCB, 3P</td><td><span class="moc">63A · 36kA · thermal-magnetic</span></td><td><span class="pill pill-siemens">Siemens 3VA</span></td><td class="num">8</td><td><span class="pill pill-good">AI</span></td></tr>
+              <tr><td>9</td><td>Power contactor</td><td><span class="moc">AC3 · up to 15kW</span></td><td><span class="pill pill-siemens">Siemens 3RT</span></td><td class="num">8</td><td><span class="pill pill-good">AI</span></td></tr>
+              <tr><td>10</td><td>Thermal overload relay</td><td><span class="moc">class 10 · adjustable</span></td><td><span class="pill pill-siemens">Siemens 3RU</span></td><td class="num">8</td><td><span class="pill pill-good">AI</span></td></tr>
+
+              <tr class="sec-row"><td colspan="6">Outgoing feeders · Star-Delta</td></tr>
+              <tr><td>11</td><td>MCCB, 3P</td><td><span class="moc">100A · 36kA</span></td><td><span class="pill pill-siemens">Siemens 3VA</span></td><td class="num">4</td><td><span class="pill pill-good">AI</span></td></tr>
+              <tr><td>12</td><td>Contactor set (3 per feeder)</td><td><span class="moc">AC3 · main+delta+star</span></td><td><span class="pill pill-siemens">Siemens 3RT</span></td><td class="num">12</td><td><span class="pill pill-good">AI</span></td></tr>
+              <tr><td>13</td><td>Star-delta timer</td><td><span class="moc">0–30s electronic</span></td><td><span class="pill pill-siemens">Siemens</span></td><td class="num">4</td><td><span class="pill pill-good">AI</span></td></tr>
+              <tr><td>14</td><td>Overload relay</td><td><span class="moc">class 10 · 18.5–30kW</span></td><td><span class="pill pill-siemens">Siemens 3RU</span></td><td class="num">4</td><td><span class="pill pill-warn">⚠ rating</span></td></tr>
+
+              <tr class="sec-row"><td colspan="6">Control &amp; metering</td></tr>
+              <tr><td>15</td><td>Control transformer</td><td><span class="moc">415/240V · 500VA</span></td><td><span class="moc">In-house</span></td><td class="num">1</td><td><span class="pill pill-good">AI</span></td></tr>
+              <tr><td>16</td><td>MCB, 2P</td><td><span class="moc">6A/10A C-curve</span></td><td><span class="pill pill-lt">L&amp;T</span></td><td class="num">14</td><td><span class="pill pill-good">AI</span></td></tr>
+              <tr><td>17</td><td>Control relay + base</td><td><span class="moc">4C/O · 240V AC</span></td><td><span class="pill pill-siemens">Siemens</span></td><td class="num">24</td><td><span class="pill pill-good">AI</span></td></tr>
+              <tr><td>18</td><td>Indicating lamp, LED</td><td><span class="moc">22.5mm · R/Y/G</span></td><td><span class="pill pill-siemens">Siemens</span></td><td class="num">36</td><td><span class="pill pill-good">AI</span></td></tr>
+              <tr><td>19</td><td>Push button, start/stop</td><td><span class="moc">22.5mm · 1NO+1NC</span></td><td><span class="pill pill-siemens">Siemens</span></td><td class="num">24</td><td><span class="pill pill-good">AI</span></td></tr>
+              <tr><td>20</td><td>Ammeter + selector switch</td><td><span class="moc">0–630A · analog</span></td><td><span class="pill pill-lt">L&amp;T</span></td><td class="num">1</td><td><span class="pill pill-good">AI</span></td></tr>
+
+              <tr class="sec-row"><td colspan="6">Wiring &amp; hardware</td></tr>
+              <tr><td>21</td><td>Control wire, FRLS</td><td><span class="moc">1.5 / 0.5 sq.mm</span></td><td><span class="moc">Polycab</span></td><td class="num">1 lot</td><td><span class="pill pill-good">AI</span></td></tr>
+              <tr><td>22</td><td>Terminal blocks + accessories</td><td><span class="moc">2.5/4/10 sq.mm</span></td><td><span class="moc">Wago / Elmex</span></td><td class="num">1 lot</td><td><span class="pill pill-good">AI</span></td></tr>
+              <tr><td>23</td><td>Cable lugs, ferrules, DIN rail</td><td><span class="moc">assorted</span></td><td><span class="moc">Dowells</span></td><td class="num">1 lot</td><td><span class="pill pill-warn">⚠ qty</span></td></tr>
+              <tr><td>24</td><td>Cooling fan + filter</td><td><span class="moc">150mm · thermostat</span></td><td><span class="moc">Rittal</span></td><td class="num">2</td><td><span class="pill pill-good">AI</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== CUSTOMER PRICING ===== -->
+      <div class="screen" id="screen-cost">
+        <div class="pageheader">
+          <div>
+            <div class="page-title">Customer Pricing</div>
+            <div class="page-sub">Same panel, priced per the selected customer's price book · partner (Siemens/L&amp;T) net rates + customer contract terms</div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn">↓ Export cost sheet</button>
+            <button class="btn btn-primary" onclick="navTo('proposal')">Generate proposal →</button>
+          </div>
+        </div>
+
+        <div class="card mb16">
+          <div class="card-body" style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+            <div>
+              <div style="font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">Price this panel for</div>
+              <select class="cust-select" id="cust-select" onchange="updateCustomer(this.value)">
+                <option value="ashok">Ashok Leyland — Contract Tier 1</option>
+                <option value="titan">Titan Company — Standard</option>
+                <option value="tvs">TVS Motor — New line / Premium</option>
+              </select>
+            </div>
+            <div style="flex: 1; min-width: 260px; background: var(--info-l); border-radius: 6px; padding: 10px 14px; font-size: 12px; color: var(--info);">
+              <strong id="cust-tier">Contract · Tier 1</strong> — <span id="cust-note">Volume contract (4+ panels/yr). Switchgear at partner Tier-1 net. Siemens 3WL/3VA mandated per their AVL.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="card" style="flex: 2;">
+            <div class="card-header"><div class="card-title">Cost build-up</div><span class="pill pill-muted" id="make-note">Make: Siemens (mandated)</span></div>
+            <table class="cost-table">
+              <tr><td style="width: 40px;">1</td><td>Switchgear — ACB, MCCB, contactors, OLRs <span class="moc" id="sw-make">(Siemens 3WL / 3VA / 3RT)</span></td><td class="num" id="c-switch">₹6,20,000</td></tr>
+              <tr><td>2</td><td>Partner discount applied <span class="moc" id="disc-lbl">(Tier 1 · −12%)</span></td><td class="num" id="c-disc" style="color: var(--good);">−₹74,400</td></tr>
+              <tr><td>3</td><td>Control components, metering, PB/lamps</td><td class="num">₹70,000</td></tr>
+              <tr><td>4</td><td>Busbar — 800A Aluminium + supports</td><td class="num">₹85,000</td></tr>
+              <tr><td>5</td><td>CRCA enclosure, Form 4b, paint</td><td class="num">₹1,40,000</td></tr>
+              <tr><td>6</td><td>Wiring, terminals, hardware</td><td class="num">₹65,000</td></tr>
+              <tr><td>7</td><td>Assembly &amp; wiring labour</td><td class="num">₹90,000</td></tr>
+              <tr><td>8</td><td>Routine testing &amp; inspection</td><td class="num">₹25,000</td></tr>
+              <tr class="subtotal"><td colspan="2"><strong>Total panel cost</strong></td><td class="num"><strong id="c-cost">₹10,20,600</strong></td></tr>
+            </table>
+          </div>
+
+          <div class="col" style="flex: 1; max-width: 340px;">
+            <div class="card mb16">
+              <div class="card-header"><div class="card-title">Margin &amp; price</div></div>
+              <div class="card-body">
+                <div class="slider-card" style="margin-top: 0;">
+                  <label>Target margin</label>
+                  <div class="val" id="margin-val">16%</div>
+                  <input type="range" id="margin-slider" min="8" max="40" value="16" oninput="updateMargin(this.value)">
+                  <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--muted);"><span>8%</span><span>40%</span></div>
+                </div>
+                <div style="margin-top: 16px;">
+                  <table class="cost-table" style="font-size: 12px;">
+                    <tr><td style="padding: 6px 0; border: none;">Cost</td><td class="num" style="padding: 6px 0; border: none;" id="r-cost">₹10,20,600</td></tr>
+                    <tr><td style="padding: 6px 0; border: none;">Margin (<span id="margin-pct">16</span>%)</td><td class="num" style="padding: 6px 0; border: none; color: var(--coral-d);" id="margin-amt">₹1,63,296</td></tr>
+                    <tr style="border-top: 1px solid var(--line);"><td style="padding: 8px 0; border: none; font-weight: 700; color: var(--ink);">Price (ex GST)</td><td class="num" style="padding: 8px 0; border: none; font-weight: 700; color: var(--ink); font-size: 16px;" id="price-amt">₹11,83,896</td></tr>
+                    <tr><td style="padding: 6px 0; border: none; font-size: 11px; color: var(--muted);">GST @ 18%</td><td class="num" style="padding: 6px 0; border: none; font-size: 11px; color: var(--muted);" id="gst-amt">₹2,13,101</td></tr>
+                    <tr><td style="padding: 6px 0; border: none; font-weight: 700;">Customer price</td><td class="num" style="padding: 6px 0; border: none; font-weight: 700; color: var(--coral-d); font-size: 16px;" id="final-amt">₹13,96,997</td></tr>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><div class="card-title">Why this price differs</div></div>
+              <div class="card-body" style="font-size: 12px;">
+                <div style="background: var(--good-l); padding: 10px 12px; border-radius: 6px; color: var(--good); font-weight: 600; margin-bottom: 10px;" id="reco-band">Suggested margin: 14 – 18%</div>
+                <div style="color: var(--muted); line-height: 1.5;" id="reco-body">
+                  Based on:
+                  <br>· Contract tier &amp; annual volume
+                  <br>· Mandated make (Siemens AVL)
+                  <br>· Partner net discount passed through
+                  <br>· Win-rate at this band: <strong style="color: var(--ink);">67%</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="font-size: 11px; color: var(--muted); margin-top: 12px;">
+          Switch the customer above to see the same engineered panel re-priced against each customer's price book — the core of Hertz Enterprises Electricals' tailor-made, per-customer pricing. Figures illustrative, calibrated during Phase 0.
+        </div>
+      </div>
+
+      <!-- ===== PROPOSAL PREVIEW ===== -->
+      <div class="screen" id="screen-proposal">
+        <div class="pageheader">
+          <div>
+            <div class="page-title">Proposal Preview · HP/QT/2025/0527</div>
+            <div class="page-sub">Auto-generated from your offer template · technical spec + makes list + commercial terms · ready for engineer review</div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn">↓ Word</button>
+            <button class="btn">↓ PDF</button>
+            <button class="btn btn-primary">Send for engineer approval</button>
+          </div>
+        </div>
+
+        <div class="doc-paper">
+          <div class="doc-head">
+            <div>
+              <h1 style="margin-bottom: 2px;">HERTZ ENTERPRISES ELECTRICALS</h1>
+              <div style="font-size: 11px; color: var(--muted);">24/1, 24/2 SIDCO Industrial Estate, SIPCOT Ph. I, Zuzuvadi · Hosur · TN 635126 · hertzelectricals.in</div>
+              <div style="font-size: 10px; color: var(--muted); margin-top: 2px;">ISO 9001:2015 · CPRI type-tested 50 kA · IEC 61439-1/2</div>
+            </div>
+            <div class="doc-meta" style="text-align: right;">
+              <div><strong>HP/QT/2025/0527</strong></div>
+              <div>Dt. 10.12.2025</div>
+            </div>
+          </div>
+
+          <h1 style="font-size: 18px; text-align: center; margin: 14px 0;">TECHNO-COMMERCIAL OFFER — 630A MOTOR CONTROL CENTER</h1>
+
+          <p style="margin-bottom: 8px;"><strong>To:</strong> M/s Ashok Leyland Ltd · Hosur Unit II, Tamil Nadu</p>
+          <p style="margin-bottom: 8px;"><strong>Ref:</strong> Your RFQ dt. 09.12.2025</p>
+          <p style="margin-bottom: 12px;"><strong>Subject:</strong> Supply of one 630A, Form 4b Motor Control Center with 12 outgoing feeders, fully wired and routine-tested, for the paint shop.</p>
+
+          <h2>Scope offered</h2>
+          <p style="margin-bottom: 6px;">Floor-mounted, IP54, 415V 3-phase Motor Control Center on the <strong>Siemens SIEPAN 8PU</strong> system, with 630A ACB incomer, 800A aluminium busbar, 8 DOL and 4 star-delta outgoing feeders, control &amp; metering, built to IEC 61439-1/2 (CPRI type-tested to 50 kA) and routine-tested at Hertz works, Hosur. GA drawing HP/2025/0412-GA R0 and SLD HP/2025/0412-SLD R0 enclosed.</p>
+
+          <h2>Technical specification</h2>
+          <table>
+            <tr><th style="width: 40%;">Parameter</th><th>Value</th></tr>
+            <tr><td>Panel type</td><td>Motor Control Center (MCC)</td></tr>
+            <tr><td>System voltage</td><td>415V, 3Ph, 4W, 50Hz</td></tr>
+            <tr><td>Incomer</td><td>630A, 4P ACB (EDO)</td></tr>
+            <tr><td>Bus rating / fault level</td><td>800A · 50kA for 1s</td></tr>
+            <tr><td>Outgoing feeders</td><td>12 (8 DOL + 4 Star-Delta)</td></tr>
+            <tr><td>Form of separation</td><td>Form 4b</td></tr>
+            <tr><td>Enclosure / IP</td><td>CRCA floor-mount · IP54 · RAL 7035</td></tr>
+            <tr><td>Panel system</td><td>Siemens SIEPAN 8PU</td></tr>
+            <tr><td>Standard</td><td>IEC 61439-1/2 · CPRI type-tested 50 kA</td></tr>
+            <tr><td>Switchgear make</td><td>Siemens (per customer AVL)</td></tr>
+          </table>
+
+          <h2>Preferred makes</h2>
+          <p style="margin-bottom: 6px; font-size: 11px;">ACB / MCCB / contactors / OLRs — Siemens (3WL / 3VA / 3RT / 3RU) · Multifunction meter &amp; MCB — L&amp;T · Terminals — Wago / Elmex · Wires — Polycab (FRLS) · Enclosure cooling — Rittal · Enclosure &amp; busbar — Hertz Panel in-house.</p>
+
+          <h2>Commercial</h2>
+          <table>
+            <tr><th>Item</th><th>Qty</th><th style="text-align: right;">Total Price (INR)</th></tr>
+            <tr><td>630A MCC, Form 4b, 12 feeders — supply, wiring &amp; testing</td><td>1 No.</td><td style="text-align: right;" id="prop-price">₹11,83,896</td></tr>
+            <tr><td>Supervision of installation &amp; commissioning (per man-day)</td><td>per day</td><td style="text-align: right;">₹8,000</td></tr>
+          </table>
+
+          <h3>Commercial terms</h3>
+          <p style="font-size: 11px;">
+            Price basis: Ex-works Hosur · GST: 18% extra as applicable · Freight &amp; insurance: extra at actuals · Payment: 30% advance against PO, 60% against pre-despatch inspection, 10% after commissioning · Delivery: 7 weeks from drawing approval &amp; advance · Validity: 30 days · Warranty: 18 months from supply or 12 months from commissioning, whichever is earlier.
+          </p>
+
+          <div style="margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted);">
+            For Hertz Enterprises Electricals · Prepared by: Proposals Desk · Approved by: Technical Director · 10.12.2025
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== DEVIATION LIST ===== -->
+      <div class="screen" id="screen-deviation">
+        <div class="pageheader">
+          <div>
+            <div class="page-title">Deviation List · Titan Company — APFC Panel</div>
+            <div class="page-sub">Auto-comparison: customer spec vs. Hertz standard offer · 4 deviations detected · ranked by impact</div>
+          </div>
+          <button class="btn btn-primary">Approve all &amp; add to proposal</button>
+        </div>
+
+        <div class="card mb16">
+          <div class="card-body" style="font-size: 12px; color: var(--body);">
+            <strong>What this is:</strong> Titan supplied their own 2-sheet APFC specification. Our standard offer differs in several places. Below are the deltas with proposed resolutions. <strong>This sheet typically takes a senior engineer 2–3 hours per RFQ to compile manually.</strong>
+          </div>
+        </div>
+
+        <div class="deviation">
+          <div class="dev-cell head">Customer requirement</div>
+          <div class="dev-cell head">Hertz standard offer</div>
+          <div class="dev-cell head">Proposed resolution</div>
+        </div>
+        <div class="deviation">
+          <div class="dev-cell"><strong>Capacitor type: APP (heavy-duty)</strong><div style="font-size: 11px; color: var(--muted); margin-top: 4px;">Spec sheet 1.3</div><span class="dev-tag major">Major · cost impact</span></div>
+          <div class="dev-cell warn"><strong>MPP standard duty</strong><div style="font-size: 11px; color: var(--muted); margin-top: 4px;">Std APFC build</div></div>
+          <div class="dev-cell">APP capacitors suit the harmonic-rich watch-division load. Offer APP (L&amp;T/EPCOS) as recommended; +9% vs MPP. Engineering preference: APP.</div>
+        </div>
+        <div class="deviation">
+          <div class="dev-cell"><strong>Detuned reactors: 7% required</strong><div style="font-size: 11px; color: var(--muted); margin-top: 4px;">Spec sheet 2.1</div><span class="dev-tag major">Major · harmonics</span></div>
+          <div class="dev-cell warn"><strong>Not included in base offer</strong><div style="font-size: 11px; color: var(--muted); margin-top: 4px;">Std non-detuned</div></div>
+          <div class="dev-cell">VFD load present → detuned 7% reactors essential to avoid resonance. Add as separate line (+₹1.1 L est.). Strongly recommend acceptance.</div>
+        </div>
+        <div class="deviation">
+          <div class="dev-cell"><strong>APFC relay: 12-stage</strong><div style="font-size: 11px; color: var(--muted); margin-top: 4px;">Spec sheet 2.4</div><span class="dev-tag minor">Minor · vendor</span></div>
+          <div class="dev-cell warn"><strong>8-stage (L&amp;T)</strong><div style="font-size: 11px; color: var(--muted); margin-top: 4px;">From price book</div></div>
+          <div class="dev-cell">12-stage L&amp;T relay available ex-stock. Finer PF control for fluctuating load. <strong>Accept customer spec.</strong></div>
+        </div>
+        <div class="deviation">
+          <div class="dev-cell"><strong>Enclosure: wall-mount</strong><div style="font-size: 11px; color: var(--muted); margin-top: 4px;">Spec sheet 1.1</div><span class="dev-tag minor">Minor · layout</span></div>
+          <div class="dev-cell warn"><strong>Floor-mount (400 kVAR)</strong><div style="font-size: 11px; color: var(--muted); margin-top: 4px;">Std for this rating</div></div>
+          <div class="dev-cell">400 kVAR with reactors exceeds safe wall-mount weight. Recommend floor-mount; flag for customer confirmation.</div>
+        </div>
+
+        <div class="card" style="margin-top: 16px;">
+          <div class="card-body" style="font-size: 12px; color: var(--muted); text-align: center;">
+            ⏱  Senior engineer review for the deviation list: typically 2–3 hours manually · <strong style="color: var(--good);">10 minutes with Panel IQ</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PAST PANELS ===== -->
+      <div class="screen" id="screen-past">
+        <div class="pageheader">
+          <div>
+            <div class="page-title">Past Panels</div>
+            <div class="page-sub">312 delivered jobs · searchable archive · the engine behind Similar Panel matching</div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" placeholder="🔍 Search by customer, type, rating…" style="padding: 8px 12px; border: 1px solid var(--line-d); border-radius: 6px; font-size: 13px; width: 260px;">
+            <button class="btn">Filters</button>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
+          <span class="pill pill-info">MCC · 118</span>
+          <span class="pill pill-info">PCC · 64</span>
+          <span class="pill pill-info">APFC · 52</span>
+          <span class="pill pill-info">Harmonic · 21</span>
+          <span class="pill pill-info">Sync / AMF · 29</span>
+          <span class="pill pill-info">Control &amp; Relay · 28</span>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Delivered panels</div><span class="pill pill-muted">Showing 10 of 312</span></div>
+          <table class="boq">
+            <thead><tr><th>Panel ID</th><th>Customer</th><th>Type</th><th>Rating</th><th>Make</th><th class="num">Value</th><th>Delivered</th></tr></thead>
+            <tbody>
+              <tr><td>HP/2025/0412</td><td>Auto-sector (Hosur)</td><td>MCC · 12 feeders</td><td>630A · Form 4b</td><td><span class="pill pill-siemens">Siemens</span></td><td class="num">₹11.8 L</td><td>Sep 2025</td></tr>
+              <tr><td>HP/2025/0388</td><td>Titan Company</td><td>APFC</td><td>300 kVAR</td><td><span class="pill pill-lt">L&amp;T</span></td><td class="num">₹6.4 L</td><td>Aug 2025</td></tr>
+              <tr><td>HP/2025/0351</td><td>Pharma (Hosur)</td><td>PCC + AMF</td><td>2000A</td><td><span class="pill pill-siemens">Siemens</span></td><td class="num">₹18.2 L</td><td>Jul 2025</td></tr>
+              <tr><td>HP/2025/0287</td><td>Auto-sector</td><td>MCC · 10 feeders</td><td>400A · Form 3b</td><td><span class="pill pill-siemens">Siemens</span></td><td class="num">₹9.2 L</td><td>May 2025</td></tr>
+              <tr><td>HP/2025/0244</td><td>Building sector</td><td>Synchronizing</td><td>3 × DG 1250A</td><td><span class="pill pill-siemens">Siemens</span></td><td class="num">₹21.5 L</td><td>Apr 2025</td></tr>
+              <tr><td>HP/2025/0198</td><td>Food processing</td><td>Harmonic filter</td><td>250 kVAR · 7%</td><td><span class="pill pill-lt">L&amp;T</span></td><td class="num">₹8.9 L</td><td>Mar 2025</td></tr>
+              <tr><td>HP/2024/0931</td><td>Auto-sector</td><td>MCC · 14 feeders</td><td>800A · Form 4b</td><td><span class="pill pill-muted">Siemens + L&amp;T</span></td><td class="num">₹14.6 L</td><td>Dec 2024</td></tr>
+              <tr><td>HP/2024/0877</td><td>Educational institute</td><td>Main LT panel</td><td>1600A</td><td><span class="pill pill-lt">L&amp;T</span></td><td class="num">₹12.1 L</td><td>Nov 2024</td></tr>
+              <tr><td>HP/2024/0802</td><td>Commercial complex</td><td>AMF panel</td><td>1000A · 2 DG</td><td><span class="pill pill-siemens">Siemens</span></td><td class="num">₹10.4 L</td><td>Oct 2024</td></tr>
+              <tr><td>HP/2024/0765</td><td>Textile (Hosur)</td><td>APFC + reactor</td><td>500 kVAR</td><td><span class="pill pill-lt">L&amp;T</span></td><td class="num">₹9.7 L</td><td>Sep 2024</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="font-size: 11px; color: var(--muted); margin-top: 12px;">Illustrative archive — to be loaded from Hertz Enterprises Electricals' actual job records during Phase 0.</div>
+      </div>
+
+      <!-- ===== COMPONENT MASTER ===== -->
+      <div class="screen" id="screen-components">
+        <div class="pageheader">
+          <div>
+            <div class="page-title">Component Master</div>
+            <div class="page-sub">Unified catalog across makes · feeds BOM auto-build and component-make inference</div>
+          </div>
+          <button class="btn">+ Add component</button>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Components</div><span class="pill pill-muted">1,840 items · showing 12</span></div>
+          <table class="boq">
+            <thead><tr><th>Category</th><th>Description</th><th>Rating / spec</th><th>Make / model</th><th class="num">Unit ₹</th><th>Stock</th></tr></thead>
+            <tbody>
+              <tr><td>ACB</td><td>Air Circuit Breaker 4P EDO</td><td>630A · 50kA</td><td><span class="pill pill-siemens">Siemens 3WL</span></td><td class="num">₹1,24,000</td><td><span class="pill pill-good">In stock</span></td></tr>
+              <tr><td>ACB</td><td>Air Circuit Breaker 4P EDO</td><td>2500A · 50kA</td><td><span class="pill pill-siemens">Siemens 3WL</span></td><td class="num">₹2,86,000</td><td><span class="pill pill-warn">Indent</span></td></tr>
+              <tr><td>MCCB</td><td>Moulded Case CB 3P</td><td>100A · 36kA</td><td><span class="pill pill-siemens">Siemens 3VA</span></td><td class="num">₹9,850</td><td><span class="pill pill-good">In stock</span></td></tr>
+              <tr><td>MCCB</td><td>Moulded Case CB 3P</td><td>250A · 36kA</td><td><span class="pill pill-lt">L&amp;T DU250</span></td><td class="num">₹14,200</td><td><span class="pill pill-good">In stock</span></td></tr>
+              <tr><td>Contactor</td><td>Power contactor AC3</td><td>up to 15kW</td><td><span class="pill pill-siemens">Siemens 3RT</span></td><td class="num">₹2,640</td><td><span class="pill pill-good">In stock</span></td></tr>
+              <tr><td>Contactor</td><td>Power contactor AC3</td><td>up to 15kW</td><td><span class="pill pill-lt">L&amp;T MNX</span></td><td class="num">₹2,180</td><td><span class="pill pill-good">In stock</span></td></tr>
+              <tr><td>OLR</td><td>Thermal overload relay</td><td>class 10 · 9–40A</td><td><span class="pill pill-siemens">Siemens 3RU</span></td><td class="num">₹1,920</td><td><span class="pill pill-good">In stock</span></td></tr>
+              <tr><td>Capacitor</td><td>APP heavy-duty capacitor</td><td>25 kVAR</td><td><span class="pill pill-lt">L&amp;T / EPCOS</span></td><td class="num">₹4,750</td><td><span class="pill pill-good">In stock</span></td></tr>
+              <tr><td>Reactor</td><td>Detuned reactor 7%</td><td>25 kVAR</td><td><span class="pill pill-lt">L&amp;T</span></td><td class="num">₹6,300</td><td><span class="pill pill-warn">Indent</span></td></tr>
+              <tr><td>Meter</td><td>Multifunction meter RS485</td><td>Modbus</td><td><span class="pill pill-lt">L&amp;T WL4040</span></td><td class="num">₹7,100</td><td><span class="pill pill-good">In stock</span></td></tr>
+              <tr><td>Relay</td><td>APFC relay 12-stage</td><td>auto PF</td><td><span class="pill pill-lt">L&amp;T</span></td><td class="num">₹11,400</td><td><span class="pill pill-good">In stock</span></td></tr>
+              <tr><td>Enclosure</td><td>CRCA sheet · Form 4b</td><td>2.0 mm</td><td><span class="moc">In-house</span></td><td class="num">₹—/kg</td><td><span class="pill pill-good">Made to order</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== CUSTOMER PRICE BOOKS ===== -->
+      <div class="screen" id="screen-pricebooks">
+        <div class="pageheader">
+          <div>
+            <div class="page-title">Customer Price Books</div>
+            <div class="page-sub">41 customers · per-customer tier, discount pass-through, margin band &amp; approved makes — drives the Customer Pricing screen</div>
+          </div>
+          <button class="btn">+ New price book</button>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Price books</div><span class="pill pill-muted">Showing 8 of 41</span></div>
+          <table class="boq">
+            <thead><tr><th>Customer</th><th>Segment</th><th>Tier</th><th class="num">Switchgear disc.</th><th>Margin band</th><th>Approved makes</th><th class="num">Panels / yr</th></tr></thead>
+            <tbody>
+              <tr><td>Ashok Leyland</td><td>Automotive</td><td><span class="pill pill-good">Contract T1</span></td><td class="num">−12%</td><td>14–18%</td><td><span class="pill pill-siemens">Siemens AVL</span></td><td class="num">8</td></tr>
+              <tr><td>Titan Company</td><td>Precision mfg</td><td><span class="pill pill-info">Standard</span></td><td class="num">−5%</td><td>20–24%</td><td><span class="pill pill-muted">Siemens / L&amp;T</span></td><td class="num">4</td></tr>
+              <tr><td>TVS Motor</td><td>Automotive</td><td><span class="pill pill-warn">New · Premium</span></td><td class="num">0%</td><td>24–28%</td><td><span class="pill pill-siemens">Siemens</span></td><td class="num">2</td></tr>
+              <tr><td>Caterpillar India</td><td>Heavy equip</td><td><span class="pill pill-good">Contract T1</span></td><td class="num">−12%</td><td>15–18%</td><td><span class="pill pill-siemens">Siemens AVL</span></td><td class="num">6</td></tr>
+              <tr><td>Hosur Pharma Ltd</td><td>Pharma</td><td><span class="pill pill-info">Standard</span></td><td class="num">−6%</td><td>20–24%</td><td><span class="pill pill-muted">Siemens / L&amp;T</span></td><td class="num">3</td></tr>
+              <tr><td>SIPCOT EPC Contractor</td><td>EPC / project</td><td><span class="pill pill-warn">Project</span></td><td class="num">−8%</td><td>12–15%</td><td><span class="pill pill-muted">Lowest approved</span></td><td class="num">11</td></tr>
+              <tr><td>Nilgiris Dairy</td><td>Food</td><td><span class="pill pill-info">Standard</span></td><td class="num">−5%</td><td>22–26%</td><td><span class="pill pill-lt">L&amp;T</span></td><td class="num">2</td></tr>
+              <tr><td>Govt. Institute (TN)</td><td>Educational</td><td><span class="pill pill-muted">Tender</span></td><td class="num">−4%</td><td>10–12%</td><td><span class="pill pill-muted">As per tender</span></td><td class="num">1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="font-size: 11px; color: var(--muted); margin-top: 12px;">This is where "different cost for different customers" lives — the Customer Pricing screen reads these rules to re-price any panel per customer.</div>
+      </div>
+
+      <!-- ===== SIEMENS PRICE LIST ===== -->
+      <div class="screen" id="screen-siemens">
+        <div class="pageheader">
+          <div>
+            <div class="page-title">Siemens Price List</div>
+            <div class="page-sub">Partner catalog · list price &amp; partner-net · auto-synced · effective Dec 2025</div>
+          </div>
+          <span class="pill pill-siemens">Siemens · SIEPAN 8PU partner</span>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Catalog</div><span class="pill pill-muted">Showing 10 lines</span></div>
+          <table class="boq">
+            <thead><tr><th>Category</th><th>Model</th><th>Rating</th><th class="num">List ₹</th><th class="num">Partner net ₹</th><th class="num">Disc.</th></tr></thead>
+            <tbody>
+              <tr><td>ACB</td><td>3WL1206</td><td>630A 4P</td><td class="num">₹1,55,000</td><td class="num">₹1,24,000</td><td class="num">20%</td></tr>
+              <tr><td>ACB</td><td>3WL1225</td><td>2500A 4P</td><td class="num">₹3,57,500</td><td class="num">₹2,86,000</td><td class="num">20%</td></tr>
+              <tr><td>MCCB</td><td>3VA2110</td><td>100A 3P 36kA</td><td class="num">₹12,900</td><td class="num">₹9,850</td><td class="num">24%</td></tr>
+              <tr><td>MCCB</td><td>3VA2225</td><td>250A 3P 36kA</td><td class="num">₹22,400</td><td class="num">₹16,600</td><td class="num">26%</td></tr>
+              <tr><td>Contactor</td><td>3RT2026</td><td>AC3 11kW</td><td class="num">₹3,480</td><td class="num">₹2,640</td><td class="num">24%</td></tr>
+              <tr><td>Contactor</td><td>3RT2036</td><td>AC3 22kW</td><td class="num">₹5,620</td><td class="num">₹4,270</td><td class="num">24%</td></tr>
+              <tr><td>OLR</td><td>3RU2126</td><td>class 10 · 9–40A</td><td class="num">₹2,560</td><td class="num">₹1,920</td><td class="num">25%</td></tr>
+              <tr><td>SPD</td><td>5SD7</td><td>Type 2 · 40kA</td><td class="num">₹6,900</td><td class="num">₹5,180</td><td class="num">25%</td></tr>
+              <tr><td>Pilot device</td><td>3SU1</td><td>22.5mm PB/lamp</td><td class="num">₹410</td><td class="num">₹300</td><td class="num">27%</td></tr>
+              <tr><td>Panel system</td><td>SIEPAN 8PU</td><td>per vertical</td><td class="num">₹—</td><td class="num">licensed</td><td class="num">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="font-size: 11px; color: var(--muted); margin-top: 12px;">Prices illustrative — to be connected to the live Siemens partner price file during Phase 0.</div>
+      </div>
+
+      <!-- ===== L&T PRICE LIST ===== -->
+      <div class="screen" id="screen-lt">
+        <div class="pageheader">
+          <div>
+            <div class="page-title">L&amp;T Price List</div>
+            <div class="page-sub">Partner catalog · list price &amp; partner-net · auto-synced · effective Dec 2025</div>
+          </div>
+          <span class="pill pill-lt">L&amp;T · partner</span>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Catalog</div><span class="pill pill-muted">Showing 10 lines</span></div>
+          <table class="boq">
+            <thead><tr><th>Category</th><th>Model</th><th>Rating</th><th class="num">List ₹</th><th class="num">Partner net ₹</th><th class="num">Disc.</th></tr></thead>
+            <tbody>
+              <tr><td>MCCB</td><td>DU250</td><td>250A 3P 36kA</td><td class="num">₹19,800</td><td class="num">₹14,200</td><td class="num">28%</td></tr>
+              <tr><td>MCCB</td><td>DN125</td><td>125A 3P 25kA</td><td class="num">₹9,600</td><td class="num">₹6,900</td><td class="num">28%</td></tr>
+              <tr><td>Contactor</td><td>MNX25</td><td>AC3 11kW</td><td class="num">₹2,870</td><td class="num">₹2,180</td><td class="num">24%</td></tr>
+              <tr><td>OLR</td><td>MN2</td><td>class 10 · 9–40A</td><td class="num">₹2,240</td><td class="num">₹1,700</td><td class="num">24%</td></tr>
+              <tr><td>Capacitor</td><td>APP heavy-duty</td><td>25 kVAR</td><td class="num">₹6,250</td><td class="num">₹4,750</td><td class="num">24%</td></tr>
+              <tr><td>Reactor</td><td>Detuned 7%</td><td>25 kVAR</td><td class="num">₹8,400</td><td class="num">₹6,300</td><td class="num">25%</td></tr>
+              <tr><td>APFC relay</td><td>12-stage</td><td>auto PF</td><td class="num">₹15,200</td><td class="num">₹11,400</td><td class="num">25%</td></tr>
+              <tr><td>Meter</td><td>WL4040</td><td>MFM Modbus</td><td class="num">₹9,350</td><td class="num">₹7,100</td><td class="num">24%</td></tr>
+              <tr><td>MCB</td><td>Hager/L&amp;T</td><td>2P C-curve</td><td class="num">₹520</td><td class="num">₹390</td><td class="num">25%</td></tr>
+              <tr><td>Changeover</td><td>Switch-disconnector</td><td>125A 4P</td><td class="num">₹8,100</td><td class="num">₹6,150</td><td class="num">24%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="font-size: 11px; color: var(--muted); margin-top: 12px;">Prices illustrative — to be connected to the live L&amp;T partner price file during Phase 0.</div>
+      </div>
+
+      <!-- ===== UNIT RATES ===== -->
+      <div class="screen" id="screen-rates">
+        <div class="pageheader">
+          <div>
+            <div class="page-title">Unit Rates</div>
+            <div class="page-sub">In-house fabrication, finishing, labour &amp; overhead rates · feed the cost roll-up formulas</div>
+          </div>
+          <button class="btn">Edit rates</button>
+        </div>
+        <div class="row mb16">
+          <div class="card col"><div class="card-body"><div style="font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase;">Sheet metal fabrication</div><div style="font-size: 24px; font-weight: 700; color: var(--ink); margin-top: 4px;">₹185 <span style="font-size: 13px; color: var(--muted); font-weight: 500;">/ kg</span></div></div></div>
+          <div class="card col"><div class="card-body"><div style="font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase;">Powder coating (7-tank)</div><div style="font-size: 24px; font-weight: 700; color: var(--ink); margin-top: 4px;">₹95 <span style="font-size: 13px; color: var(--muted); font-weight: 500;">/ sq.m</span></div></div></div>
+          <div class="card col"><div class="card-body"><div style="font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase;">Busbar fabrication</div><div style="font-size: 24px; font-weight: 700; color: var(--ink); margin-top: 4px;">₹120 <span style="font-size: 13px; color: var(--muted); font-weight: 500;">/ kg</span></div></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Labour &amp; overheads</div></div>
+          <table class="cost-table">
+            <tr><td>Wiring &amp; assembly labour</td><td class="num">₹450 / hr</td></tr>
+            <tr><td>Design &amp; drafting (CAD / SolidWorks)</td><td class="num">₹650 / hr</td></tr>
+            <tr><td>Routine testing &amp; inspection</td><td class="num">₹25,000 / panel</td></tr>
+            <tr><td>CPRI / third-party witness test (if required)</td><td class="num">₹1,20,000 / lot</td></tr>
+            <tr><td>Site commissioning supervision</td><td class="num">₹8,000 / man-day</td></tr>
+            <tr><td>Factory overhead</td><td class="num">14%</td></tr>
+            <tr><td>Freight (ex-works basis)</td><td class="num">at actuals</td></tr>
+          </table>
+        </div>
+        <div style="font-size: 11px; color: var(--muted); margin-top: 12px;">Rates illustrative — to be set to Hertz Enterprises Electricals' actual costing during Phase 0.</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // === Spec data per RFQ ===
+  const specs = {
+    ashok: {
+      customer: "Ashok Leyland — Hosur Unit II",
+      cls: "Motor Control Center (MCC) · 630A · Form 4b · IEC 61439",
+      count: "19 of 20 fields · 95% complete",
+      fields: [
+        ["Panel type", "Motor Control Center (MCC)", true],
+        ["Quantity", "1 No.", true],
+        ["Location", "Hosur Unit II · paint shop", true],
+        ["System voltage", "415V, 3Ph, 4W, 50Hz", true],
+        ["Incomer", "630A 4P ACB (EDO)", true],
+        ["Bus rating", "800A", true],
+        ["Fault level", "50 kA for 1s", true],
+        ["No. of feeders", "12", true],
+        ["Feeder breakup (kW)", "VTS — per-feeder kW not given", false],
+        ["Starter types", "DOL + Star-Delta", true],
+        ["Form of separation", "Form 4b", true],
+        ["Enclosure / mount", "CRCA · floor-mount", true],
+        ["IP rating", "IP54", true],
+        ["Busbar MOC", "Aluminium", true],
+        ["Panel system / make", "Siemens SIEPAN 8PU (AVL mandated)", true],
+        ["Cable entry", "Bottom", true],
+        ["Paint shade", "RAL 7035 · 7-tank", true],
+        ["APFC", "Bolt-on section required", true],
+        ["Standard", "IEC 61439-1/2", true],
+        ["Customer price book", "Contract Tier 1 · on file", true],
+      ],
+    },
+    titan: {
+      customer: "Titan Company Ltd — Watch Division",
+      cls: "APFC Panel · 400 kVAR · L&T · retrofit",
+      count: "18 of 20 fields · 90% complete",
+      fields: [
+        ["Panel type", "APFC (Power Factor Correction)", true],
+        ["Quantity", "1 No.", true],
+        ["Total kVAR", "400 kVAR", true],
+        ["System voltage", "415V, 3Ph, 50Hz", true],
+        ["Target PF", "0.99 lag", true],
+        ["No. of stages", "12-stage", true],
+        ["Capacitor type", "APP heavy-duty (⚠ vs std MPP)", true],
+        ["Detuned reactors", "7% required (⚠ not in base)", true],
+        ["APFC relay", "12-stage · L&T", true],
+        ["Switchgear make", "L&T", true],
+        ["Enclosure / mount", "Wall-mount (⚠ heavy for rating)", true],
+        ["IP rating", "IP42", true],
+        ["Harmonic load", "VFD-fed · THD-i high", true],
+        ["Incomer", "630A MCCB", true],
+        ["Cable entry", "Top", true],
+        ["Area", "Non-hazardous", true],
+        ["Site", "Hosur watch plant", true],
+        ["Standard", "IEC 61439", true],
+        ["Ventilation", "Forced (fan + louver)", true],
+        ["Customer price book", "Standard · on file", true],
+      ],
+    },
+    tvs: {
+      customer: "TVS Motor — New Utility Block",
+      cls: "Power Control Centre (PCC) + AMF + DG Synchronizing · 2500A · Siemens SIEPAN 8PU",
+      count: "22 of 24 fields · 92% complete",
+      fields: [
+        ["Panel type", "PCC + AMF + Synchronizing", true],
+        ["Panel system", "Siemens SIEPAN 8PU", true],
+        ["Quantity", "1 No.", true],
+        ["System voltage", "415V, 3Ph, 4W, 50Hz", true],
+        ["Incomer (EB)", "2500A 4P ACB (EDO)", true],
+        ["DG incomers", "2 × 1600A 4P ACB", true],
+        ["Bus rating", "2500A", true],
+        ["Fault level", "50 kA for 1s (CPRI)", true],
+        ["Bus coupler", "1 × 2500A ACB", true],
+        ["Synchronizing", "EB + 2 DG · auto/manual", true],
+        ["AMF scheme", "Auto Mains Failure + load mgmt", true],
+        ["Sync controller", "Deep Sea / ComAp", true],
+        ["Outgoing feeders", "16 (MCCB)", true],
+        ["Metering", "MFM per incomer + bus", true],
+        ["Form of separation", "Form 4b", true],
+        ["Enclosure / mount", "Floor · IP54 · front+rear access", true],
+        ["Busbar MOC", "Aluminium · 2500A", true],
+        ["Switchgear make", "Siemens", true],
+        ["Cable entry", "Bottom", true],
+        ["Doc count parsed", "5 PDFs · 6,210 KB", true],
+        ["Site", "TVS Hosur · utility block", true],
+        ["Standard", "IEC 61439-1/2", true],
+        ["DG sync witness test", "Customer FAT required", false],
+        ["Customer price book", "New block · premium", true],
+      ],
+    },
+  };
+
+  function loadRFQ(key) {
+    const spec = specs[key];
+    document.getElementById("spec-customer").textContent = spec.customer;
+    document.getElementById("spec-class").textContent = spec.cls;
+    document.getElementById("spec-count").textContent = spec.count;
+    const grid = document.getElementById("spec-fields");
+    grid.innerHTML = spec.fields.map(([label, val, ok]) => `
+      <div class="spec-row ${ok ? '' : 'missing'}">
+        <div class="spec-label">${label}</div>
+        <div class="spec-val">${val}</div>
+        <div class="check">${ok ? '✓' : '⚠'}</div>
+      </div>
+    `).join("");
+    navTo("spec");
+  }
+
+  function navTo(screen) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById("screen-" + screen).classList.add("active");
+    document.querySelectorAll(".nav-item[data-screen]").forEach(n => {
+      n.classList.toggle("active", n.dataset.screen === screen);
+    });
+    document.getElementById("content").scrollTop = 0;
+  }
+
+  document.querySelectorAll(".nav-item[data-screen]").forEach(n => {
+    n.addEventListener("click", () => navTo(n.dataset.screen));
+  });
+
+  // === Drawings: build SLD feeders + tab switch ===
+  function drawTab(key, el) {
+    document.querySelectorAll(".draw-pane").forEach(p => p.classList.remove("active"));
+    document.getElementById("pane-" + key).classList.add("active");
+    document.querySelectorAll(".draw-tab").forEach(t => t.classList.remove("active"));
+    el.classList.add("active");
+  }
+
+  (function buildFeeders() {
+    const feeders = [
+      ["F1","DOL","7.5kW"],["F2","DOL","11kW"],["F3","DOL","15kW"],
+      ["F4","S-D","18.5kW"],["F5","S-D","22kW"],["F6","DOL","5.5kW"],
+      ["F7","DOL","7.5kW"],["F8","S-D","30kW"],["F9","DOL","11kW"],
+      ["F10","DOL","15kW"],["F11","S-D","18.5kW"],["F12","DOL","3.7kW"]
+    ];
+    const g = document.getElementById("feeders");
+    if (!g) return;
+    const x0 = 95, dx = 66, yBus = 160;
+    let svg = "";
+    feeders.forEach((f, i) => {
+      const x = x0 + i * dx;
+      svg += `<line x1="${x}" y1="${yBus}" x2="${x}" y2="${yBus+22}" stroke="#0F172A" stroke-width="1.5"/>`;
+      // MCCB
+      svg += `<rect x="${x-9}" y="${yBus+22}" width="18" height="20" fill="#E0F5F5" stroke="#009999"/>`;
+      svg += `<text x="${x}" y="${yBus+36}" font-size="7" text-anchor="middle" fill="#009999">MCCB</text>`;
+      svg += `<line x1="${x}" y1="${yBus+42}" x2="${x}" y2="${yBus+58}" stroke="#0F172A" stroke-width="1.5"/>`;
+      // contactor
+      svg += `<rect x="${x-9}" y="${yBus+58}" width="18" height="16" fill="#fff" stroke="#0F172A"/>`;
+      svg += `<text x="${x}" y="${yBus+70}" font-size="7" text-anchor="middle" fill="#0F172A">K</text>`;
+      svg += `<line x1="${x}" y1="${yBus+74}" x2="${x}" y2="${yBus+88}" stroke="#0F172A" stroke-width="1.5"/>`;
+      // OLR
+      svg += `<rect x="${x-9}" y="${yBus+88}" width="18" height="14" fill="#fff" stroke="#64748B"/>`;
+      svg += `<text x="${x}" y="${yBus+99}" font-size="7" text-anchor="middle" fill="#64748B">OL</text>`;
+      svg += `<line x1="${x}" y1="${yBus+102}" x2="${x}" y2="${yBus+120}" stroke="#0F172A" stroke-width="1.5"/>`;
+      // motor
+      svg += `<circle cx="${x}" cy="${yBus+132}" r="12" fill="#FDF1EF" stroke="#B23B33"/>`;
+      svg += `<text x="${x}" y="${yBus+136}" font-size="9" text-anchor="middle" fill="#B23B33" font-weight="700">M</text>`;
+      // labels
+      svg += `<text x="${x}" y="${yBus+158}" font-size="8" text-anchor="middle" fill="#0F172A" font-weight="700">${f[0]}</text>`;
+      svg += `<text x="${x}" y="${yBus+168}" font-size="7" text-anchor="middle" fill="#64748B">${f[1]} ${f[2]}</text>`;
+    });
+    g.innerHTML = svg;
+  })();
+
+  // === Customer-specific pricing ===
+  const customers = {
+    ashok: {
+      tier: "Contract · Tier 1",
+      note: "Volume contract (4+ panels/yr). Switchgear at partner Tier-1 net. Siemens 3WL/3VA mandated per their AVL.",
+      make: "Make: Siemens (mandated)",
+      swMake: "(Siemens 3WL / 3VA / 3RT)",
+      switchgear: 620000, disc: 0.12, discLbl: "(Tier 1 · −12%)",
+      other: 475000, margin: 16, band: "Suggested margin: 14 – 18%", win: "67%",
+    },
+    titan: {
+      tier: "Standard",
+      note: "Standard commercial terms. Either Siemens or L&T accepted — we optimise on availability and cost.",
+      make: "Make: Siemens / L&T (optimised)",
+      swMake: "(L&T + Siemens mix)",
+      switchgear: 560000, disc: 0.05, discLbl: "(Standard · −5%)",
+      other: 475000, margin: 22, band: "Suggested margin: 20 – 24%", win: "52%",
+    },
+    tvs: {
+      tier: "New line · Premium",
+      note: "New utility block, first order. List pricing, premium margin. Siemens SIEPAN 8PU, 2500A PCC with AMF + DG sync.",
+      make: "Make: Siemens (SIEPAN 8PU)",
+      swMake: "(Siemens 3VA / 3RT)",
+      switchgear: 680000, disc: 0.0, discLbl: "(List · 0%)",
+      other: 475000, margin: 26, band: "Suggested margin: 24 – 28%", win: "44%",
+    },
+  };
+
+  let CUR = customers.ashok;
+
+  function recalc() {
+    const disc = Math.round(CUR.switchgear * CUR.disc);
+    const cost = CUR.switchgear - disc + CUR.other;
+    document.getElementById("c-switch").textContent = fmt(CUR.switchgear);
+    document.getElementById("c-disc").textContent = "−" + fmt(disc);
+    document.getElementById("disc-lbl").textContent = CUR.discLbl;
+    document.getElementById("sw-make").textContent = CUR.swMake;
+    document.getElementById("c-cost").textContent = fmt(cost);
+    document.getElementById("r-cost").textContent = fmt(cost);
+    document.getElementById("make-note").textContent = CUR.make;
+    // margin
+    const pct = CUR.margin;
+    document.getElementById("margin-slider").value = pct;
+    document.getElementById("margin-val").textContent = pct + "%";
+    document.getElementById("margin-pct").textContent = pct;
+    document.getElementById("reco-band").textContent = CUR.band;
+    document.getElementById("reco-body").innerHTML =
+      "Based on:<br>· Contract tier &amp; annual volume<br>· Make policy (" + CUR.make.replace("Make: ","") +
+      ")<br>· Partner net discount passed through<br>· Win-rate at this band: <strong style='color:var(--ink);'>" + CUR.win + "</strong>";
+    applyMargin(pct, cost);
+  }
+
+  function applyMargin(pct, cost) {
+    const margin = Math.round(cost * pct / 100);
+    const price = cost + margin;
+    const gst = Math.round(price * 0.18);
+    const final = price + gst;
+    document.getElementById("margin-amt").textContent = fmt(margin);
+    document.getElementById("price-amt").textContent = fmt(price);
+    document.getElementById("gst-amt").textContent = fmt(gst);
+    document.getElementById("final-amt").textContent = fmt(final);
+    const pp = document.getElementById("prop-price");
+    if (pp) pp.textContent = fmt(price);
+  }
+
+  function currentCost() {
+    return CUR.switchgear - Math.round(CUR.switchgear * CUR.disc) + CUR.other;
+  }
+
+  function updateCustomer(key) {
+    CUR = customers[key];
+    recalc();
+  }
+  function updateMargin(pct) {
+    document.getElementById("margin-val").textContent = pct + "%";
+    document.getElementById("margin-pct").textContent = pct;
+    applyMargin(parseInt(pct, 10), currentCost());
+  }
+
+  function fmt(n) {
+    const s = Math.round(n).toString();
+    const last3 = s.slice(-3);
+    const rest = s.slice(0, -3);
+    if (!rest) return "₹" + last3;
+    return "₹" + rest.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + "," + last3;
+  }
+
+  // init
+  loadRFQ("ashok");
+  navTo("inbox");
+  recalc();
+</script>
+</body>
+</html>
